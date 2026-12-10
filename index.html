@@ -1,0 +1,713 @@
+<title>SMART World Kit Lab</title>
+<meta name="claude:search" content="Interactive robotics laboratory for the SMART World Kit with BBC micro:bit. Students explore components with English and Khmer names, watch simulations, build input to output projects, copy MicroPython code and play quizzes. Dark green and neon lime design.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;700;800&family=Kantumruy+Pro:wght@400;600&display=swap">
+<style>
+/* Single dark look from the brief: black, forest green, neon lime */
+:root{color-scheme:dark;--bg:#050806;--forest:#0d1f14;--panel:#12261a;--line:#2a4a34;--lime:#b5ff00;--fg:#eef6ea;--mute:#a9bcae;--paper:#fff;--ink:#0b150e;
+--disp:'Anton','Oswald',Impact,sans-serif;--body:'Inter',system-ui,sans-serif;--km:'Kantumruy Pro','Noto Sans Khmer',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:400;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.6rem,8vw,6rem)}h2 em,h1 em{font-style:normal;color:var(--lime)}h3{font-size:1.7rem}h4{margin:18px 0 4px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+p{margin:.4em 0}.km{font-family:var(--km);line-height:1.8;margin:0}
+.wrap{max-width:1180px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section.band{padding-block:80px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(5,8,6,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav .wrap{display:flex;gap:18px;align-items:center;overflow-x:auto;padding-block:10px;white-space:nowrap}
+nav a{color:var(--fg);text-decoration:none;font-size:.85rem}nav a:hover{color:var(--lime)}nav strong{font-family:var(--disp);color:var(--lime);font-weight:400;letter-spacing:.04em}
+nav button{margin-left:auto;background:none;border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.8rem}
+.btn{background:var(--lime);color:var(--ink);border:1px solid var(--lime);border-radius:99px;padding:10px 24px;font-weight:700;text-decoration:none;display:inline-block}
+.btn:hover{box-shadow:0 0 24px rgba(181,255,0,.55)}.btn.ghost{background:transparent;color:var(--lime)}.btn.sm{padding:5px 14px;font-size:.85rem}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 70% 45%,#1d4a28 0,var(--forest) 30%,var(--bg) 70%)}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;padding-block:60px;min-height:600px}
+.hero h1{font-size:clamp(3.6rem,10vw,8.4rem);line-height:.98}.hero h1 span{display:block}.hero h1 .x{font-size:.42em;color:var(--lime);text-transform:none;margin-top:.2em}
+.motto{letter-spacing:.35em;font-size:.8rem;margin:22px 0}
+.visual{position:relative;height:480px;min-width:0}#board3d{position:absolute;inset:40px 0}#board3d svg{width:100%;height:100%}
+.float{position:absolute;background:rgba(18,38,26,.7);backdrop-filter:blur(8px);border:1px solid rgba(181,255,0,.4);border-radius:14px;padding:7px 13px;font-size:.78rem;animation:bob 4s ease-in-out infinite}
+.float:hover{background:var(--lime);color:var(--ink)}
+@keyframes bob{50%{translate:0 -12px}}.still .float,.still .slide.glass{animation:none}
+.head{margin-bottom:34px}.head p{max-width:60ch;color:var(--mute)}
+.reelwrap{position:relative}
+#reel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,var(--forest),var(--bg))}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:center;padding:30px;position:relative}
+.slide .stage{filter:drop-shadow(0 0 22px rgba(181,255,0,.28))}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(181,255,0,.35);border-radius:18px;padding:22px;box-shadow:0 0 30px rgba(181,255,0,.12)}
+.glass h3{font-size:2.4rem;margin:10px 0}.count{position:absolute;right:20px;top:12px;color:var(--mute);font-size:.8rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tag{display:inline-block;font-size:.65rem;letter-spacing:.12em;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:800;color:var(--ink);width:max-content}
+.INPUT{background:#6fe3ff}.OUTPUT{background:var(--lime)}.CONTROLLER{background:#ffc83d}.POWER{background:#ff9a8a}
+.stage{min-width:0}.stage svg{display:block;width:100%;height:auto;max-height:360px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.tabs button{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-width:0}
+.tabs b{display:block;font-family:var(--disp);font-weight:400;font-size:1.6rem}.tabs span{font-size:.8rem;display:block}
+.tabs [aria-selected=true]{background:var(--lime);color:var(--ink)}
+.paper{background:var(--paper);color:var(--ink);border-radius:24px;padding:20px}
+.chipbtn{background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.85rem}
+[aria-pressed=true].chipbtn{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.paper .chipbtn{border-color:#c5d3c8}.paper [aria-pressed=true]{background:var(--ink);color:var(--lime)}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px;margin-top:16px}
+.card{display:flex;flex-direction:column;gap:5px;text-align:left;background:#f1f6f0;border:2px solid transparent;border-radius:16px;padding:12px;transition:transform .25s,box-shadow .25s,border-color .25s;animation:rise .5s both;min-width:0}
+.card:hover,.card:focus-visible{transform:translateY(-6px);border-color:var(--ink);box-shadow:0 14px 30px rgba(11,21,14,.22)}
+.card .stage{background:var(--forest);border-radius:12px;padding:6px;color:var(--fg);transition:transform .25s}.card:hover .stage{transform:scale(1.03)}
+.card strong{line-height:1.25}.card span{font-size:.85rem}.state{color:#3c6b1f;font-size:.72rem!important;margin-top:auto}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.panel{background:var(--forest);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+.split{display:grid;grid-template-columns:240px 1fr;gap:18px}
+#watchList{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow:auto}
+#watchList button{text-align:left;background:var(--panel);border:1px solid transparent;border-radius:9px;padding:7px 10px;font-size:.85rem}
+#watchList [aria-current=true]{background:var(--lime);color:var(--ink)}
+.status{font-weight:700;color:var(--lime);min-height:1.6em}
+.slider{display:flex;gap:8px;align-items:center;font-size:.8rem;flex:1;min-width:200px}.slider input{flex:1;min-width:0;accent-color:var(--lime)}
+.sim{font-size:.68rem;letter-spacing:.1em;border:1px dashed #ffc83d;color:#ffc83d;padding:3px 8px;border-radius:6px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 24px;font-size:.85rem;padding-left:20px}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px;max-width:100%;width:100%}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick2 label{min-width:0}
+.flow{display:grid;grid-template-columns:1fr 50px 1fr 50px 1fr;align-items:center;margin-top:14px}
+.flow figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0}
+.flow figcaption{font-size:.8rem;display:flex;flex-direction:column;gap:3px;min-height:48px}
+.wirebox{position:relative;text-align:center}.wirebox i{display:block;height:5px;background:var(--line)}
+.wirebox.on i{background:repeating-linear-gradient(90deg,var(--lime) 0 10px,transparent 10px 18px);animation:run .5s linear infinite}
+.wirebox em{position:absolute;left:0;right:0;top:10px;font-size:.65rem;color:#ffc83d}@keyframes run{to{background-position:18px 0}}
+.steps{font-size:.85rem;color:var(--mute);padding-left:20px}.steps .now{color:var(--lime);font-weight:700}.steps .done{color:var(--fg)}
+.anatomy{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:start}
+#mbSvg{display:block;width:92%;max-width:540px;margin:auto;height:auto;transform:perspective(900px) rotateX(9deg);filter:drop-shadow(0 22px 24px rgba(181,255,0,.18))}
+#mbSvg [data-p]{cursor:pointer}#mbSvg [data-p].sel{stroke:var(--lime);stroke-width:6;filter:drop-shadow(0 0 8px var(--lime))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.connect{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px}.connect span{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}.connect b{color:var(--lime)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem}
+.scroll{overflow-x:auto}.wiring{width:100%;min-width:560px}.note{color:#ffc83d;font-size:.85rem}.wires{padding-left:18px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:18px}.games .wide{grid-column:1/-1}
+.opts{display:grid;gap:8px}.opts button,.match button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left}
+button.right{background:var(--lime)!important;color:var(--ink)}button.wrong{background:#ff5a4d!important;color:var(--ink)}button.pick{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+.match{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.match>div{display:grid;gap:8px;align-content:start;min-width:0}.match button{font-size:.85rem}
+.big{font:4rem var(--disp);color:var(--lime)}#challenges li.done{color:var(--lime)}
+dialog{width:min(960px,calc(100vw - 20px));max-height:92vh;padding:0;border:1px solid var(--lime);border-radius:20px;background:var(--forest);color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.8)}.dbody{max-height:92vh;overflow:auto;padding:18px}
+.dbar{display:flex;gap:8px;justify-content:flex-end;position:sticky;top:-18px;background:var(--forest);padding:10px 0;z-index:2}
+.dtext{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.dtext .warn{grid-column:1/-1;border:1px solid #ffc83d;border-radius:12px;padding:0 14px 8px;margin-top:14px}
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--mute);font-size:.85rem}
+/* drawing palette */
+svg text{font-family:var(--body);fill:#eef6ea}.t{font-size:12px}.tl{font-size:11px}.tb{font-size:15px;font-weight:800}.td{font-size:13px;font-weight:800;fill:#0b150e}.oled{font:700 20px ui-monospace,monospace;fill:#7fe8ff}
+.pcb{fill:#1f7a45}.blue{fill:#1c5fb0}.dark{fill:#171b19;stroke:#566158}.chip{fill:#111;stroke:#666}.metal{fill:#c3cdc7}.gold{fill:#e0b23c}.white{fill:#f4f7f2}.red{fill:#ff5a4d}.yellow{fill:#ffd23d}
+.lime{fill:#b5ff00}.water{fill:#38b6ff}.soil{fill:#7a4f2b}.glass{fill:rgba(200,235,255,.14);stroke:#9fc7d8}.screen{fill:#02070a}.obj{fill:#ffc83d}.skin{fill:#ffd0a6}.sun{fill:#ffd23d}.lamp{fill:#ffef6a}.glow{fill:#ffef6a}.blade{fill:#b5ff00;fill-opacity:.85}
+.ledoff{fill:#4a1a16}.ledon{fill:#ff4433}.cone{fill:#ff7a45}.node{fill:#12261a;stroke:#b5ff00}
+.wave{fill:none;stroke:#b5ff00;stroke-width:4}.echo{fill:none;stroke:#6fe3ff;stroke-width:3}.ring{fill:none;stroke:#b5ff00;stroke-width:4}.trace{fill:none;stroke:#9fd6ff;stroke-width:2}.guide{fill:none;stroke:#5d7a66;stroke-dasharray:4 5}
+.body{fill:none;stroke:#ffd0a6;stroke-width:8;stroke-linecap:round}.spoke{fill:none;stroke:#b5ff00;stroke-width:7}.plant{fill:none;stroke:#7ee05a;stroke-width:4}
+.wire1{fill:none;stroke:#ff9d2e;stroke-width:5}.wire2{fill:none;stroke:#ff5a4d;stroke-width:5}.wire3{fill:none;stroke:#b08050;stroke-width:5}.cable{fill:none;stroke:#8b988f;stroke-width:9}
+.tube{fill:none;stroke:#9fc7d8;stroke-width:14;opacity:.3}.flow:is(path){display:inline;fill:none;stroke:#38b6ff;stroke-width:8;stroke-dasharray:14 9;margin:0}.ray{stroke:#ffd23d;stroke-width:4;stroke-dasharray:10 8}
+.pinbg{fill:#fff;stroke:#050806;stroke-width:2}svg text.pinno{fill:#050806;font-size:11px;font-weight:800;text-anchor:middle}
+@media (max-width:820px){.hero .wrap,.slide,.anatomy,.games,.split,.dtext,.pick2{grid-template-columns:minmax(0,1fr)}
+.visual{height:380px}#watchList{flex-direction:row;overflow-x:auto}#watchList button{white-space:nowrap}
+.flow{grid-template-columns:minmax(0,1fr)}.wirebox i{width:5px;height:36px;margin:auto}.wirebox.on i{background:repeating-linear-gradient(180deg,var(--lime) 0 10px,transparent 10px 18px);animation-name:rundown}.wirebox em{left:55%;top:8px}
+.tabs span{display:none}.slide{padding:34px 14px 18px;align-content:start}section.band{padding-block:56px}}
+@keyframes rundown{to{background-position:0 18px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+</style>
+<nav aria-label="Main"><div class="wrap"><strong>SMART WORLD KIT</strong><a href="#equipment">Equipment</a><a href="#lab">Lab</a><a href="#microbit">micro:bit</a><a href="#projects">Projects</a><a href="#challenge">Challenges</a><button id="motion">Pause motion</button></div></nav>
+<header class="hero" id="top"><canvas id="dust" aria-hidden="true"></canvas><div class="wrap">
+<div><h1><span>SMART</span><span>World <em>Kit</em></span><span class="x">× BBC micro:bit</span></h1><p class="motto">EXPLORE. LEARN. CODE. CREATE.</p><p>The interactive robotics laboratory.<br><span class="km" lang="km">មន្ទីរពិសោធន៍រ៉ូបូតអន្តរកម្ម</span></p><div class="row"><a class="btn" href="#equipment">Start Exploring</a><a class="btn ghost" href="#projects">See projects</a></div></div>
+<div class="visual"><div id="board3d"><svg viewBox="80 20 160 150" aria-label="micro:bit"></svg></div><button class="float" data-id="ultrasonic" style="left:0;top:30px;animation-delay:-0.0s">Ultrasonic Sensor</button><button class="float" data-id="servo" style="right:0;top:12px;animation-delay:-0.7s">Servo Motor</button><button class="float" data-id="oled" style="left:0;bottom:70px;animation-delay:-1.4s">OLED Display</button><button class="float" data-id="fan" style="right:0;bottom:90px;animation-delay:-2.0999999999999996s">Fan Module</button><button class="float" data-id="soil" style="left:28%;bottom:8px;animation-delay:-2.8s">Soil Moisture Sensor</button><button class="float" data-id="led" style="left:38%;top:0;animation-delay:-3.5s">LED Module</button></div></div></header>
+<main>
+<section class="band wrap" id="equipment"><div class="head"><h2>Meet the <em>equipment</em></h2><p>Swipe, or use the arrows. Each part has its name, category and job.</p></div>
+<div class="reelwrap" id="reelWrap"><div id="reel" tabindex="0" aria-label="Equipment reel"></div></div><div class="row"><button class="btn ghost" id="reelPrev">← Previous</button><button class="btn ghost" id="reelNext">Next →</button></div></section>
+<section class="band wrap" id="lab"><div class="head"><h2>The robotics <em>lab</em></h2></div>
+<div class="tabs" role="tablist"><button role="tab" data-m="explore" aria-selected="true"><b>EXPLORE</b><span>Identify each component</span></button><button role="tab" data-m="watch" aria-selected="false"><b>WATCH</b><span>See how it works</span></button><button role="tab" data-m="build" aria-selected="false"><b>BUILD</b><span>Design a virtual project</span></button></div>
+<div class="mode paper" id="mode-explore"><div class="chips" id="filters"><button class="chipbtn" data-f="ALL" aria-pressed="true">All</button><button class="chipbtn" data-f="INPUT" aria-pressed="false">Input</button><button class="chipbtn" data-f="OUTPUT" aria-pressed="false">Output</button><button class="chipbtn" data-f="CONTROLLER" aria-pressed="false">Controller</button><button class="chipbtn" data-f="POWER" aria-pressed="false">Power</button></div><div id="gallery"></div></div>
+<div class="mode panel" id="mode-watch" hidden><div class="split"><div id="watchList"></div><div style="min-width:0"><div id="watchName"></div><div id="watchStage"></div><div class="row"><button class="btn ghost sm" id="wPrev">← Previous</button><button class="btn sm" id="tour">Play all in order</button><button class="btn ghost sm" id="wNext">Next →</button></div></div></div></div>
+<div class="mode panel" id="mode-build" hidden><div class="pick2"><label>1. Choose an input<select id="selIn"></select></label><label>2. Choose an output<select id="selOut"></select></label></div><p id="recipe"></p><div id="buildSim"></div></div></section>
+<section class="band wrap" id="microbit"><div class="head"><h2>Inside the <em>micro:bit</em></h2><p>Tap a part of the board. This is a simplified drawing of a micro:bit V2, so positions are approximate.</p></div>
+<div class="anatomy"><div><svg id="mbSvg" viewBox="0 0 520 600" aria-label="micro:bit front and back, clickable"><text x="260" y="18" class="t" text-anchor="middle">FRONT</text><rect x="80" y="30" width="360" height="260" rx="26" class="pcb"/><rect x="190" y="66" width="140" height="150" rx="6" class="dark" data-p="LED matrix"/><rect x="204" y="80" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="228" y="80" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="252" y="80" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="276" y="80" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="300" y="80" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="204" y="106" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="228" y="106" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="252" y="106" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="276" y="106" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="300" y="106" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="204" y="132" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="228" y="132" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="252" y="132" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="276" y="132" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="300" y="132" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="204" y="158" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="228" y="158" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="252" y="158" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="276" y="158" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="300" y="158" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="204" y="184" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="228" y="184" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="252" y="184" width="9" height="17" rx="2" class="ledon" pointer-events="none"/><rect x="276" y="184" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="300" y="184" width="9" height="17" rx="2" class="ledoff" pointer-events="none"/><rect x="105" y="120" width="50" height="50" rx="6" class="metal" data-p="Button A"/><rect x="365" y="120" width="50" height="50" rx="6" class="metal" data-p="Button B"/><text x="130" y="190" class="t" text-anchor="middle">A</text><text x="390" y="190" class="t" text-anchor="middle">B</text><rect x="100" y="238" width="320" height="48" rx="4" class="gold" data-p="GPIO pins"/><text x="130" y="310" class="t" text-anchor="middle">0</text><text x="195" y="310" class="t" text-anchor="middle">1</text><text x="260" y="310" class="t" text-anchor="middle">2</text><text x="325" y="310" class="t" text-anchor="middle">3V</text><text x="390" y="310" class="t" text-anchor="middle">GND</text><text x="260" y="342" class="t" text-anchor="middle">BACK</text><rect x="80" y="354" width="360" height="230" rx="26" class="pcb"/><rect x="225" y="356" width="70" height="32" rx="6" class="metal" data-p="USB connector"/><rect x="335" y="372" width="70" height="40" rx="6" class="white" data-p="Power connection"/><text x="370" y="430" class="t" text-anchor="middle">Battery</text><rect x="140" y="440" width="80" height="70" rx="6" class="chip" data-p="Processor"/><text x="180" y="532" class="t" text-anchor="middle">Processor</text><rect x="260" y="450" width="50" height="50" rx="6" class="chip" data-p="Accelerometer"/><text x="285" y="520" class="t" text-anchor="middle">Motion</text><rect x="345" y="450" width="50" height="50" rx="6" class="chip" data-p="Compass"/><text x="370" y="520" class="t" text-anchor="middle">Compass</text></svg></div><div style="min-width:0"><div class="chips" id="mbBtns"></div><div class="panel" id="mbInfo" aria-live="polite"></div></div></div>
+<h4>How kit components connect</h4><div class="connect"><span>Sensor module</span><b>→</b><span>Controller board G V S header</span><b>→</b><span>micro:bit pin</span><b>→</b><span>Driver (motors, fan, pump)</span><b>→</b><span>Output device</span></div></section>
+<section class="band wrap" id="projects"><div class="head"><h2>Eight real <em>projects</em></h2><p>Check your wiring with a teacher before powering a real circuit.</p></div><div class="chips" id="projTabs"></div><div class="panel" id="projBody"></div></section>
+<section class="band wrap" id="challenge"><div class="head"><h2>Test your <em>skills</em></h2></div><div class="games">
+<div class="panel"><h3>Identify it</h3><div id="quizId"></div></div><div class="panel"><h3>What does the job?</h3><div id="quizFn"></div></div>
+<div class="panel wide"><h3>Matching game</h3><div id="matchGame"></div></div>
+<div class="panel wide"><h3>Practical challenges</h3><p>Solve each one by choosing the right input and output in Build mode.</p><ul id="challenges"></ul><button class="btn" id="toBuild">Open Build mode</button></div></div></section>
+</main>
+<footer class="wrap">All demonstrations are simulations and control no real hardware. Drawings and readings are illustrative. Check names, pins and voltages against your own kit’s parts and manual.</footer>
+<dialog id="detail" aria-label="Component demonstration"><div class="dbody"><div class="dbar"><button class="btn ghost sm" id="dPrev">← Previous</button><button class="btn ghost sm" id="dNext">Next →</button><button class="btn sm" id="dClose">Close</button></div><div id="dTitle"></div><div id="dDemo"></div><div class="dtext" id="dText"></div></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* SMART World Kit: component data and drawings. Edit names, text and parts here. */
+const T=(x,y,s,c='t')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="middle">${s}</text>`;
+const R=(x,y,w,h,c,r=6,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}" ${a}/>`;
+const C=(x,y,r,c,a='')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}" ${a}/>`;
+const P=(d,c,a='')=>`<path d="${d}" class="${c}" ${a}/>`;
+const pins=(x,y,n)=>Array.from({length:n},(_,i)=>R(x+i*14,y,6,22,'metal',2)).join('');
+const q=(el,k)=>el.querySelector(`[data-k="${k}"]`);
+const all=(el,k)=>el.querySelectorAll(`[data-k="${k}"]`);
+const at=(el,k,a,v)=>{const n=q(el,k);if(n)n.setAttribute(a,v)};
+const txt=(el,k,v)=>{const n=q(el,k);if(n)n.textContent=v};
+const pct=v=>Math.round(v*100);
+
+const MICRO_ICON=(()=>{let s=R(80,35,160,130,'pcb',12);
+ for(let r=0;r<5;r++)for(let c=0;c<5;c++)s+=R(132+c*13,66+r*13,6,9,'ledoff',1,`data-k="m${r*5+c}"`);
+ s+=C(103,95,11,'metal')+C(217,95,11,'metal')+T(103,122,'A')+T(217,122,'B');
+ for(let i=0;i<5;i++)s+=R(92+i*30,145,16,20,'gold',2);
+ return s+R(145,25,30,14,'metal',3);})();
+
+const HEART=[1,3,5,6,7,8,9,10,11,12,13,14,16,17,18,22];
+const SMILE=[6,8,15,19,21,22,23];
+
+/* v = the student's control value (0 to 1), t = time in seconds */
+const KIT=[
+{id:'microbit',en:'BBC micro:bit',km:'បន្ទះ micro:bit',cat:'CONTROLLER',fn:'Runs your program and controls the project.',
+ what:'A pocket-sized programmable computer with a 5×5 LED display, two buttons and built-in sensors.',
+ does:'Reads inputs, makes decisions with your code and switches outputs.',
+ how:'The processor runs your program again and again. It reads the pins and built-in sensors, then sets pins or the display.',
+ connect:'It is the controller. Other modules connect to its edge pins, usually through the controller (expansion) board.',
+ apps:'Classroom robotics, wearables, data logging, simple games.',project:'Smart Night Light',
+ safe:'Pins work at 3 V. Never connect a motor or pump directly to a pin, and keep metal objects off the board.',
+ parts:[[160,92,'LED display'],[103,95,'Button A'],[152,155,'Edge pins'],[160,31,'USB port']],
+ ctl:'Pattern',svg:MICRO_ICON,
+ anim(el,v,t){const set=(Math.floor(v*1.99))?SMILE:HEART;for(let i=0;i<25;i++)at(el,'m'+i,'class',set.includes(i)&&(t%1.6<1.2)?'ledon':'ledoff');return set===HEART?'Showing a heart':'Showing a smile'}},
+
+{id:'board',en:'Controller Board (Expansion Board)',km:'បន្ទះពង្រីក',cat:'CONTROLLER',fn:'Gives each micro:bit pin an easy socket to plug into.',
+ what:'A carrier board that the micro:bit slots into.',
+ does:'Brings out signal, power and ground connections so modules plug in with cables.',
+ how:'Copper tracks link the micro:bit edge connector to rows of headers. Layouts differ between boards.',
+ connect:'Push the micro:bit into the slot, usually with the LEDs facing you. Check the arrow or print on your board.',
+ apps:'Prototyping, robot cars, classroom circuit stations.',project:'Any project in this lab',
+ safe:'Unplug power before changing wires. Match G, V and S on the module with G, V and S on the board. Check your board’s manual for its voltage.',
+ parts:[[160,62,'micro:bit slot'],[90,142,'G V S headers'],[262,60,'Power input'],[250,142,'I2C header']],
+ ctl:'Highlight point',
+ svg:R(35,30,250,145,'pcb',10)+R(85,50,150,24,'dark',4)+T(160,66,'micro:bit slot','tl')+[0,1,2,3,4,5,6,7].map(i=>R(60+i*20,118,9,14,'yellow',1)+R(60+i*20,134,9,14,'red',1)+R(60+i*20,150,9,14,'dark',1)).join('')+R(248,45,28,30,'metal',4)+R(230,134,44,16,'dark',2)+C(130,98,12,'chip')+R(160,88,34,22,'chip',3)+C(0,0,22,'ring',`data-k="hl"`),
+ anim(el,v){const p=this.parts[Math.min(3,Math.floor(v*4))];at(el,'hl','cx',p[0]);at(el,'hl','cy',p[1]);return 'Highlighting: '+p[2]}},
+
+{id:'ultrasonic',en:'Ultrasonic Sensor',km:'ឧបករណ៍ចាប់ចម្ងាយអ៊ុលត្រាសោន',cat:'INPUT',fn:'Measures the distance to an object.',
+ what:'A distance sensor with a sound transmitter and a receiver.',
+ does:'Tells the micro:bit how far away something is.',
+ how:'It sends a sound pulse too high to hear. The pulse bounces back, and the echo time gives the distance.',
+ connect:'Trig to one digital pin, Echo to another, plus power and GND.',
+ apps:'Parking sensors, robot obstacle avoidance, tank level meters.',project:'Ultrasonic Distance Detector',
+ safe:'Some ultrasonic modules send a 5 V Echo signal. Check yours is safe for 3 V pins before connecting.',
+ parts:[[52,75,'Transmitter'],[52,130,'Receiver'],[22,102,'Circuit board'],[290,100,'Object']],
+ ctl:'Object distance',
+ svg:R(15,45,60,115,'pcb')+C(52,75,22,'metal')+C(52,75,12,'dark')+C(52,130,22,'metal')+C(52,130,12,'dark')+[0,1,2].map(i=>P('M0 -26 Q14 0 0 26','wave',`data-k="w${i}"`)).join('')+[0,1].map(i=>P('M0 -18 Q-10 0 0 18','echo',`data-k="e${i}"`)).join('')+R(250,60,26,90,'obj',5,'data-k="o"')+T(165,190,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v,t){const x=120+v*160;at(el,'o','x',x);const span=x-80;for(let i=0;i<3;i++){const f=(t*.8+i/3)%1;at(el,'w'+i,'transform',`translate(${80+f*span} 75)`);at(el,'w'+i,'opacity',1-f*.6)}for(let i=0;i<2;i++){const f=(t*.8+i/2)%1;at(el,'e'+i,'transform',`translate(${x-f*span} 130)`)}const cm=Math.round(5+v*95);txt(el,'r',cm+' cm (simulated)');return 'Distance '+cm+' cm'}},
+
+{id:'soil',en:'Soil Moisture Sensor',km:'ឧបករណ៍ចាប់សំណើមដី',cat:'INPUT',fn:'Senses whether soil is dry or wet.',
+ what:'A probe that is pushed into soil.',
+ does:'Gives a signal that changes with the amount of water in the soil.',
+ how:'Water changes the electrical behaviour of soil. The probe turns that change into a signal.',
+ connect:'Signal to an analog pin, plus power and GND. Calibrate by recording dry and wet readings.',
+ apps:'Automatic watering, farming, plant care.',project:'Smart Plant Watering',
+ safe:'Only the probe goes in the soil. Keep the electronics and cable joints dry.',
+ parts:[[160,38,'Signal header'],[138,150,'Probe'],[250,135,'Soil'],[160,70,'Keep dry above here']],
+ ctl:'Soil water',
+ svg:R(20,100,280,85,'soil',8,'data-k="s"')+pins(147,18,3)+R(130,38,60,48,'pcb')+R(138,84,16,86,'gold',7)+R(166,84,16,86,'gold',7)+[0,1,2,3,4,5,6,7].map(i=>P('M0 0 q-6 9 0 12 q6 -3 0 -12','water',`data-k="d${i}" transform="translate(${45+i*33} ${125+(i%3)*16})"`)).join('')+T(265,45,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v){for(let i=0;i<8;i++)at(el,'d'+i,'opacity',v*8>i?1:0);q(el,'s').style.filter=`brightness(${1.35-v*.7})`;const s=v<.35?'DRY':v<.7?'MOIST':'WET';txt(el,'r',s);return `Soil is ${s.toLowerCase()} (${pct(v)}%)`}},
+
+{id:'climate',en:'Temperature and Humidity Sensor',km:'ឧបករណ៍ចាប់សីតុណ្ហភាព និងសំណើម',cat:'INPUT',fn:'Measures air temperature and humidity.',
+ what:'A small air sensor in a vented case.',
+ does:'Reports how warm and how damp the air is.',
+ how:'Sensing elements inside change with heat and moisture. A tiny circuit turns this into data.',
+ connect:'Data to a digital pin, plus power and GND. Most modules need a MakeCode extension or Python driver that matches the sensor model.',
+ apps:'Weather stations, greenhouses, room comfort monitors.',project:'Temperature Monitoring',
+ safe:'Do not wet it, heat it with a flame or block its vents.',
+ parts:[[75,70,'Air vents'],[75,125,'Sensor body'],[75,172,'Pins'],[172,100,'Temperature']],
+ ctl:'Warmth and dampness',
+ svg:R(40,40,70,110,'blue',8)+[0,1,2,3,4].map(i=>R(50,52+i*17,50,7,'dark',3)).join('')+pins(54,150,4)+R(162,30,20,125,'glass',10)+R(166,100,12,60,'red',6,'data-k="m"')+C(172,165,18,'red')+P('M250 45 q-42 58 0 82 q42 -24 0 -82','glass')+P('M250 45 q-42 58 0 82 q42 -24 0 -82','water','data-k="h"')+T(172,198,'','tb').replace('<text','<text data-k="r1"')+T(255,165,'','tb').replace('<text','<text data-k="r2"'),
+ anim(el,v){const c=Math.round(18+v*20),h=Math.round(35+v*50);at(el,'m','y',140-v*100);at(el,'m','height',20+v*100);at(el,'h','opacity',.15+v*.85);txt(el,'r1',c+' °C');txt(el,'r2',h+'% RH');return `${c} °C, humidity ${h}%`}},
+
+{id:'pir',en:'PIR Motion Sensor',km:'ឧបករណ៍ចាប់ចលនា PIR',cat:'INPUT',fn:'Detects a warm body moving nearby.',
+ what:'A passive infrared sensor under a white dome.',
+ does:'Switches its signal on when it notices movement.',
+ how:'It watches for changes in infrared (heat) across its view. It does not take pictures.',
+ connect:'Signal (OUT) to a digital pin, plus power and GND.',
+ apps:'Security alarms, automatic lights, energy saving.',project:'Motion Detection Alarm',
+ safe:'Give it a short warm-up time after power-on. Check its voltage before wiring.',
+ parts:[[60,80,'Dome lens'],[60,132,'Circuit board'],[60,172,'Pins'],[240,60,'Moving person']],
+ ctl:'Person position',
+ svg:R(20,100,80,50,'pcb')+P('M28 100 a32 34 0 0 1 64 0z','white')+pins(40,150,3)+P('M95 90 L300 20 L300 175 Z','cone','data-k="c"')+`<g data-k="p">${C(0,55,14,'skin')}${P('M0 70 L0 120 M0 85 L-18 105 M0 85 L18 100 M0 120 L-14 160 M0 120 L16 158','body')}</g>`+T(160,195,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v,t){const x=345-v*210;at(el,'p','transform',`translate(${x} ${Math.sin(t*9)*3})`);const on=x<295&&x>130;at(el,'c','opacity',on?.55:.15);txt(el,'r',on?'MOTION DETECTED':'No motion');return on?'Motion detected':'No motion'}},
+
+{id:'sound',en:'Sound Sensor',km:'ឧបករណ៍ចាប់សំឡេង',cat:'INPUT',fn:'Responds to how loud it is.',
+ what:'A module with a small microphone.',
+ does:'Gives a signal when it hears noise.',
+ how:'Sound shakes a thin part inside the microphone, making a changing electrical signal.',
+ connect:'Signal to an analog or digital pin depending on the module, plus power and GND.',
+ apps:'Clap switches, noise monitors, voice-activated toys.',project:'Classroom noise light',
+ safe:'Do not shout or blow directly into the microphone.',
+ parts:[[62,90,'Microphone'],[62,135,'Sensitivity screw (if fitted)'],[62,170,'Pins'],[210,100,'Sound level']],
+ ctl:'Noise level',
+ svg:R(30,55,65,100,'pcb')+C(62,90,23,'metal')+C(62,90,14,'dark')+R(50,126,24,20,'blue',3)+pins(44,155,3)+Array.from({length:14},(_,i)=>R(120+i*12,100,7,4,'lime',3,`data-k="b${i}"`)).join(''),
+ anim(el,v,t){for(let i=0;i<14;i++){const h=4+v*120*Math.abs(Math.sin(t*6+i*.9)*Math.cos(t*2.3+i*.4));at(el,'b'+i,'height',h);at(el,'b'+i,'y',102-h/2)}return `Sound level ${pct(v)}% (${v>.6?'loud':v>.25?'talking':'quiet'})`}},
+
+{id:'rfid',en:'RFID Module with Card',km:'ម៉ូឌុលអាន RFID និងកាត',cat:'INPUT',fn:'Reads the ID of a nearby card or tag.',
+ what:'A radio reader with a flat antenna, used with cards or key tags.',
+ does:'Reads a card’s ID number when it is held close.',
+ how:'The reader’s radio field powers the chip in the card, and the card sends back its ID.',
+ connect:'Uses several data pins (often SPI or serial, depending on the model) and needs a matching extension or library.',
+ apps:'Door access, library books, attendance.',project:'Card-operated Automatic Door',
+ safe:'Check the module’s voltage; many readers are 3.3 V only. Do not bend the card.',
+ parts:[[70,60,'Antenna loop'],[85,140,'Reader chip'],[240,100,'RFID card'],[80,178,'Pins']],
+ ctl:'Card position',
+ svg:R(25,35,125,130,'blue')+[0,1,2].map(i=>R(38+i*8,45+i*8,98-i*16,76-i*16,'trace',10)).join('')+R(70,128,34,26,'chip',3)+pins(40,165,7)+[0,1,2].map(i=>C(87,83,30+i*18,'ring',`data-k="g${i}"`)).join('')+`<g data-k="c">${R(0,55,90,60,'white',8)}${R(10,70,18,14,'gold',3)}${T(52,103,'CARD','td')}</g>`+T(200,190,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v,t){const x=225-v*185;at(el,'c','transform',`translate(${x} 0)`);const on=x<110;for(let i=0;i<3;i++)at(el,'g'+i,'opacity',on?Math.abs(Math.sin(t*5-i)):.12);txt(el,'r',on?'ID: DEMO-CARD':'Bring card closer');return on?'Card read (example ID)':'Waiting for a card'}},
+
+{id:'led',en:'LED Module',km:'ម៉ូឌុលអំពូល LED',cat:'OUTPUT',fn:'Gives light as a signal.',
+ what:'A light-emitting diode on a small board.',
+ does:'Turns on, off or dims when your code says so.',
+ how:'Current flowing one way through the diode makes it release light.',
+ connect:'Signal to a digital pin (or analog output to dim), plus GND (and power if your module has a V pin).',
+ apps:'Status lights, traffic lights, night lights.',project:'Smart Night Light',
+ safe:'A bare LED needs a resistor. Do not stare into a bright LED.',
+ parts:[[160,65,'LED lens'],[160,130,'Circuit board'],[160,175,'Pins'],[208,40,'Light']],
+ ctl:'Brightness',
+ svg:C(160,70,68,'glow','data-k="g"')+R(115,110,90,45,'pcb')+P('M135 105 V70 a25 25 0 0 1 50 0 V105 Z','lamp','data-k="l"')+pins(140,155,3),
+ anim(el,v,t){const on=(t%1.4)<.8&&v>.02;at(el,'g','opacity',on?v*.6:0);q(el,'l').style.opacity=on?.35+v*.65:.25;return on?`ON at ${pct(v)}%`:'OFF'}},
+
+{id:'buzzer',en:'Buzzer',km:'ឧបករណ៍បញ្ចេញសំឡេង',cat:'OUTPUT',fn:'Makes beeps and tones.',
+ what:'A small sound maker.',
+ does:'Beeps to warn, confirm or play a tune.',
+ how:'A thin disc vibrates and pushes the air, making sound.',
+ connect:'Signal to a pin, plus GND (and power for a three-pin module). A passive buzzer needs a tone; an active one only needs ON.',
+ apps:'Alarms, timers, appliance beeps.',project:'Motion Detection Alarm',
+ safe:'Do not hold it against your ear.',
+ parts:[[100,90,'Sound hole'],[100,40,'Buzzer body'],[100,150,'Circuit board'],[200,90,'Sound waves']],
+ ctl:'Loudness (picture)',
+ svg:R(55,130,90,35,'pcb')+pins(80,165,3)+C(100,90,52,'dark')+C(100,90,12,'metal')+[0,1,2,3].map(i=>P('M0 -30 Q22 0 0 30','wave',`data-k="w${i}"`)).join(''),
+ anim(el,v,t){for(let i=0;i<4;i++){const f=(t*.9+i/4)%1;at(el,'w'+i,'transform',`translate(${165+f*120} 90) scale(${.5+f*1.4})`);at(el,'w'+i,'opacity',v*(1-f))}return v>.03?'Beeping':'Silent'}},
+
+{id:'servo',en:'Servo Motor',km:'ម៉ូទ័រ Servo',cat:'OUTPUT',fn:'Turns its arm to a chosen angle.',
+ what:'A motor with gears and position control in one box.',
+ does:'Moves its arm to an angle and holds it there.',
+ how:'A control pulse sets the target. A sensor inside lets the servo stop at that position.',
+ connect:'Signal wire to a pin, power and ground to a suitable supply with GND shared.',
+ apps:'Robot arms, gates, steering.',project:'Automatic Door',
+ safe:'Do not force the arm by hand. Power it from the expansion board or an external supply as its manual says.',
+ parts:[[160,85,'Output shaft'],[160,55,'Servo arm'],[160,140,'Motor and gears'],[65,160,'Three wires']],
+ ctl:'Angle',
+ svg:R(105,75,110,100,'blue')+R(85,95,150,14,'blue',3)+P('M105 150 Q60 150 45 190','wire1')+P('M105 158 Q70 160 60 190','wire2')+P('M105 166 Q85 170 77 190','wire3')+`<g data-k="a">${R(92,79,78,12,'white',6)}</g>`+C(160,85,13,'metal')+P('M90 85 A70 70 0 0 1 230 85','guide')+T(80,78,'0°')+T(242,78,'180°')+T(160,198,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v){const d=Math.round(v*180);at(el,'a','transform',`rotate(${d} 160 85)`);txt(el,'r',d+'°');return 'Angle '+d+'°'}},
+
+{id:'motor',en:'DC Motor',km:'ម៉ូទ័រចរន្តជាប់ (DC)',cat:'OUTPUT',fn:'Spins a shaft to make movement.',
+ what:'An electric motor with two terminals.',
+ does:'Spins wheels, gears or other parts.',
+ how:'Current in coils and magnets push against each other and turn the shaft. Reversing the current reverses direction.',
+ connect:'Through a motor driver (often built into an expansion board). Never straight to a micro:bit pin.',
+ apps:'Toy cars, robots, small tools.',project:'Robot car wheel',
+ safe:'A pin cannot supply enough current and the motor can damage it. Keep fingers and hair away from spinning parts.',
+ parts:[[110,100,'Motor can'],[222,100,'Shaft'],[272,65,'Spinning disc'],[45,80,'Terminals']],
+ ctl:'Speed',
+ svg:R(55,60,140,80,'metal',16)+R(45,72,12,14,'gold',2)+R(45,114,12,14,'gold',2)+R(195,92,60,16,'white',3)+C(272,100,38,'dark')+`<g data-k="a">${P('M272 66 V134 M238 100 H306','spoke')}</g>`+C(272,100,9,'metal'),
+ anim(el,v,t,s){s.a=(s.a||0)+v*14;at(el,'a','transform',`rotate(${s.a} 272 100)`);return v>.03?`Spinning at ${pct(v)}% power`:'Stopped'}},
+
+{id:'fan',en:'Fan Module',km:'ម៉ូឌុលកង្ហារ',cat:'OUTPUT',fn:'Moves air to cool things.',
+ what:'A small motor with fan blades.',
+ does:'Blows air when powered.',
+ how:'The motor spins angled blades that push air forward.',
+ connect:'Use a driver or a fan module with a built-in driver, plus suitable power and shared GND.',
+ apps:'Cooling electronics, smart rooms, ventilation.',project:'Automatic Smart Fan',
+ safe:'Keep fingers, hair and wires clear of the blades.',
+ parts:[[160,40,'Blades'],[160,95,'Motor hub'],[160,178,'Base and pins'],[268,95,'Air flow']],
+ ctl:'Speed',
+ svg:R(125,165,70,25,'pcb')+R(153,100,14,68,'dark',3)+C(160,95,78,'guide')+`<g data-k="a">${[0,120,240].map(a=>P('M160 95 C130 50 150 18 180 28 C196 55 180 75 160 95','blade',`transform="rotate(${a} 160 95)"`)).join('')}</g>`+C(160,95,14,'metal')+[0,1,2].map(i=>P('M0 0 q15 -10 30 0 t30 0','wave',`data-k="w${i}"`)).join(''),
+ anim(el,v,t,s){s.a=(s.a||0)+v*18;at(el,'a','transform',`rotate(${s.a} 160 95)`);for(let i=0;i<3;i++){const f=(t*(.3+v)+i/3)%1;at(el,'w'+i,'transform',`translate(${225+f*35} ${60+i*35})`);at(el,'w'+i,'opacity',v*(1-f*.7))}return v>.03?`Fan at ${pct(v)}%`:'Fan off'}},
+
+{id:'pump',en:'Water Pump',km:'ម៉ូទ័របូមទឹក',cat:'OUTPUT',fn:'Pushes water through a tube.',
+ what:'A small motor-driven pump.',
+ does:'Moves water from a container to where it is needed.',
+ how:'A spinning part inside throws water toward the outlet.',
+ connect:'Through a relay or motor driver with its own suitable power. Never straight to a micro:bit pin.',
+ apps:'Plant watering, fountains, cooling loops.',project:'Smart Plant Watering',
+ safe:'Keep water away from the micro:bit and batteries. Many small pumps must not run dry.',
+ parts:[[72,150,'Pump'],[115,45,'Tube'],[72,105,'Water tank'],[265,160,'Plant']],
+ ctl:'Pump power',
+ svg:R(20,90,105,95,'glass',8)+R(22,115,101,68,'water',6)+R(50,135,45,40,'dark',8)+P('M72 135 V40 H250 V80','tube')+P('M72 135 V40 H250 V80','flow','data-k="f"')+[0,1,2,3].map(i=>C(250,90,4,'water',`data-k="d${i}"`)).join('')+R(232,155,46,30,'soil',3)+P('M255 155 V132 M255 142 q-22 -3 -22 -17 q20 -2 22 17 q2 -22 24 -19 q-2 18 -24 19','plant'),
+ anim(el,v,t,s){s.a=(s.a||0)-v*5;at(el,'f','stroke-dashoffset',s.a);at(el,'f','opacity',v>.03?1:0);for(let i=0;i<4;i++){const f=(t*1.4+i/4)%1;at(el,'d'+i,'cy',82+f*55);at(el,'d'+i,'opacity',v>.03?1:0)}return v>.03?'Water flowing':'Pump off'}},
+
+{id:'oled',en:'OLED Display',km:'អេក្រង់ OLED',cat:'OUTPUT',fn:'Shows text, numbers and simple pictures.',
+ what:'A small screen where each pixel makes its own light.',
+ does:'Displays readings and messages.',
+ how:'The micro:bit sends data and the display lights the matching pixels.',
+ connect:'Usually I2C: SCL to pin 19, SDA to pin 20, plus power and GND. Needs a matching extension or driver.',
+ apps:'Sensor readouts, watches, menus.',project:'Temperature Monitoring',
+ safe:'The glass is thin. Hold the board by its edges.',
+ parts:[[160,95,'Screen'],[55,45,'Circuit board'],[160,33,'I2C pins'],[285,155,'Mounting hole']],
+ ctl:'Screen page',
+ svg:R(35,25,250,150,'blue')+R(55,52,210,100,'screen',4)+pins(132,15,4)+C(48,162,6,'dark')+C(272,162,6,'dark')+T(160,90,'','oled').replace('<text','<text data-k="l1"')+T(160,122,'','oled').replace('<text','<text data-k="l2"'),
+ anim(el,v,t){const pages=[['SMART WORLD','Hello!'],['Temperature','28 °C'],['Distance','15 cm']],p=pages[Math.min(2,Math.floor(v*3))],n=Math.floor((t*10)%24);txt(el,'l1',p[0].slice(0,n));txt(el,'l2',p[1].slice(0,Math.max(0,n-p[0].length+1)));return 'Showing example: '+p.join(' / ')}},
+
+{id:'solar',en:'Solar Panel',km:'ផ្ទាំងសូឡា',cat:'POWER',fn:'Turns light into electricity.',
+ what:'A flat panel of solar cells.',
+ does:'Produces electrical energy while light shines on it.',
+ how:'Light energy frees electrons in the cells, which flow as current.',
+ connect:'Do not connect it straight to the micro:bit. Its output changes with light, so use the charging or regulator circuit meant for it.',
+ apps:'Calculators, street lights, homes.',project:'Light-energy investigation',
+ safe:'Check polarity and the panel’s rated output before connecting anything.',
+ parts:[[120,110,'Solar cells'],[40,170,'Frame'],[275,40,'Sunlight'],[262,152,'Energy output']],
+ ctl:'Sunlight',
+ svg:C(275,40,26,'sun','data-k="s"')+[0,1,2].map(i=>P(`M${250-i*5} ${40+i*20} L${185-i*25} ${80+i*8}`,'ray',`data-k="y${i}"`)).join('')+P('M60 80 H220 L190 175 H30 Z','blue')+P('M100 80 L70 175 M140 80 L110 175 M180 80 L150 175 M50 112 H210 M40 144 H200','trace')+P('M190 165 H245','wire1')+C(262,152,20,'glow','data-k="g"')+R(252,138,20,30,'lamp',8,'data-k="l"'),
+ anim(el,v,t){for(let i=0;i<3;i++){at(el,'y'+i,'opacity',v);at(el,'y'+i,'stroke-dashoffset',-t*40)}at(el,'s','opacity',.25+v*.75);at(el,'g','opacity',v*.7);at(el,'l','opacity',.2+v*.8);return v>.1?`Making energy (${pct(v)}% light)`:'Too dark to make energy'}},
+
+{id:'battery',en:'Battery Holder',km:'ប្រអប់ដាក់ថ្ម',cat:'POWER',fn:'Holds batteries to power a project.',
+ what:'A case with spring contacts and power wires.',
+ does:'Lets a project run without a computer.',
+ how:'The batteries store energy. The holder links them in a circuit.',
+ connect:'Use the micro:bit battery socket or the expansion board’s power input, only if the voltage matches.',
+ apps:'Remote controls, torches, mobile robots.',project:'Portable alarm',
+ safe:'Check battery direction (+ and −). Never short the wires. Do not mix old and new batteries. The micro:bit battery socket takes about 3 V.',
+ parts:[[130,80,'Batteries'],[40,100,'Spring contacts'],[262,80,'Power wires'],[160,172,'Level indicator']],
+ ctl:'Charge level',
+ svg:R(30,40,200,105,'dark',10)+[0,1].map(i=>R(48,52+i*45,160,36,'metal',8)+R(208,62+i*45,8,16,'metal',2)+T(70,75+i*45,'−','td')+T(190,75+i*45,'+','td')).join('')+P('M230 70 H295','wire1')+P('M230 112 H295','wire2')+R(70,160,180,26,'glass',6)+R(74,164,172,18,'lime',4,'data-k="m"'),
+ anim(el,v){at(el,'m','width',Math.max(4,172*v));q(el,'m').style.fill=v<.25?'#ff5a4d':v<.5?'#ffc83d':'';return `Power level ${pct(v)}% (illustration)`}},
+
+{id:'usb',en:'USB Cable',km:'ខ្សែ USB',cat:'POWER',fn:'Connects the computer for power and code.',
+ what:'A cable between a computer and the micro:bit.',
+ does:'Powers the board and transfers your program.',
+ how:'Separate wires inside carry power and data.',
+ connect:'Small end into the micro:bit USB port, other end into the computer.',
+ apps:'Programming, charging devices, data transfer.',project:'Download your first program',
+ safe:'Use a data cable, not a charge-only one. Pull by the plug, not the wire.',
+ parts:[[45,80,'Computer'],[100,115,'USB plug'],[160,150,'Cable'],[275,100,'micro:bit']],
+ ctl:'Transfer',
+ svg:R(10,55,75,55,'dark',6)+R(18,62,59,40,'screen',3)+P('M0 116 H95 L85 126 H10 Z','metal')+R(82,106,26,16,'metal',3)+P('M108 114 C150 180 200 160 245 100','cable')+R(240,70,70,60,'pcb',8)+C(255,100,5,'metal')+C(295,100,5,'metal')+R(268,88,15,24,'ledoff',2,'data-k="d"')+[0,1,2].map(i=>C(0,0,6,'lime',`data-k="p${i}"`)).join('')+T(160,40,'','tb').replace('<text','<text data-k="r"'),
+ anim(el,v,t){const B=(f,a,b,c,d)=>{const u=1-f;return u*u*u*a+3*u*u*f*b+3*u*f*f*c+f*f*f*d};for(let i=0;i<3;i++){const f=(t*.6+i/3)%1;at(el,'p'+i,'cx',B(f,108,150,200,245));at(el,'p'+i,'cy',B(f,114,180,160,100));at(el,'p'+i,'opacity',v>.1?1:0)}const m=v>.1?'Sending program':'Not connected';at(el,'d','class',v>.1&&t%.5<.3?'ledon':'ledoff');txt(el,'r',m);return m}}
+];
+const byId=Object.fromEntries(KIT.map(k=>[k.id,k]));
+/* Input rules, outputs and the eight projects. Code is MicroPython for micro:bit. */
+const INPUTS={
+ soil:{part:'soil',label:'Soil Moisture Sensor',rule:'the soil is dry',test:v=>v<.35,idle:.75,pin:'P0'},
+ climate:{part:'climate',label:'Temperature and Humidity Sensor',rule:'it is hot',test:v=>v>.6,idle:.3,pin:'P0 (data)'},
+ ultrasonic:{part:'ultrasonic',label:'Ultrasonic Sensor',rule:'an object is near',test:v=>v<.25,idle:.8,pin:'P8 trig, P12 echo'},
+ pir:{part:'pir',label:'PIR Motion Sensor',rule:'someone moves',test:v=>{const x=345-v*210;return x<295&&x>130},idle:0,pin:'P2'},
+ sound:{part:'sound',label:'Sound Sensor',rule:'it is loud',test:v=>v>.6,idle:.15,pin:'P0'},
+ rfid:{part:'rfid',label:'RFID Module with Card',rule:'a card is scanned',test:v=>(225-v*185)<110,idle:0,pin:'several (model dependent)'},
+ light:{part:'microbit',label:'Light sensor (built into micro:bit)',rule:'it is dark',test:v=>v<.35,idle:.85,pin:'none (built in)'}
+};
+const OUTPUTS={
+ pump:{on:.9,off:0,does:'the water pump runs',pin:'P1',driver:true},
+ fan:{on:.9,off:0,does:'the fan spins',pin:'P1',driver:true},
+ motor:{on:.9,off:0,does:'the DC motor spins',pin:'P1',driver:true},
+ servo:{on:.5,off:0,does:'the servo turns to 90°',pin:'P1'},
+ led:{on:1,off:0,does:'the LED lights up',pin:'P1'},
+ buzzer:{on:1,off:0,does:'the buzzer beeps',pin:'P1'},
+ oled:{on:.9,off:0,does:'the OLED shows a new message',pin:'P19 SCL, P20 SDA'}
+};
+const PROJECTS=[
+{name:'Automatic Smart Fan',i:'climate',o:'fan',result:'The fan runs when the micro:bit warms to 30 °C or more and stops when it cools.',note:'This starter code uses the temperature sensor built into the micro:bit, so no driver library is needed. The kit sensor needs a library that matches its model.',
+code:`from microbit import *
+
+while True:
+    if temperature() >= 30:
+        pin1.write_digital(1)   # fan on
+    else:
+        pin1.write_digital(0)
+    sleep(1000)`},
+{name:'Smart Plant Watering',i:'soil',o:'pump',result:'Dry soil starts the pump. The pump stops when the soil reading shows enough water.',note:'Sensors differ: some read higher when wet, others lower. Print your dry and wet readings first, then set DRY.',
+code:`from microbit import *
+
+DRY = 400   # calibrate for your sensor
+
+while True:
+    if pin0.read_analog() < DRY:
+        pin1.write_digital(1)   # pump on, via driver
+        sleep(1000)
+        pin1.write_digital(0)
+    sleep(3000)                 # let water soak in`},
+{name:'Ultrasonic Distance Detector',i:'ultrasonic',o:'buzzer',result:'The distance scrolls on the LED display and the buzzer sounds when an object is closer than 20 cm.',note:'Confirm the Echo signal is safe for 3 V pins.',
+code:`from microbit import *
+from machine import time_pulse_us
+from utime import sleep_us
+
+while True:
+    pin8.write_digital(0)
+    sleep_us(2)
+    pin8.write_digital(1)
+    sleep_us(10)
+    pin8.write_digital(0)
+    t = time_pulse_us(pin12, 1)
+    if t > 0:
+        cm = t // 58
+        pin1.write_digital(1 if cm < 20 else 0)
+        display.scroll(cm)
+    sleep(200)`},
+{name:'Motion Detection Alarm',i:'pir',o:'buzzer',result:'Movement shows a face and sounds the buzzer.',note:'For a passive buzzer, use music.pitch() instead of write_digital().',
+code:`from microbit import *
+
+while True:
+    if pin2.read_digital():
+        display.show(Image.SURPRISED)
+        pin1.write_digital(1)
+    else:
+        display.clear()
+        pin1.write_digital(0)
+    sleep(100)`},
+{name:'Smart Night Light',i:'light',o:'led',result:'The LED turns on in the dark and off in bright light.',note:'The light level runs from 0 to 255. Adjust 50 for your room.',
+code:`from microbit import *
+
+while True:
+    if display.read_light_level() < 50:
+        pin1.write_digital(1)
+    else:
+        pin1.write_digital(0)
+    sleep(200)`},
+{name:'Automatic Door',i:'pir',o:'servo',result:'The door arm swings open when someone moves, then closes after three seconds.',note:'Servo pulse values may need small changes for your servo.',
+code:`from microbit import *
+
+pin1.set_analog_period(20)
+CLOSED, OPEN = 26, 77   # about 0 and 90 degrees
+
+while True:
+    if pin2.read_digital():
+        pin1.write_analog(OPEN)
+        sleep(3000)
+    pin1.write_analog(CLOSED)
+    sleep(100)`},
+{name:'Smart Parking System',i:'ultrasonic',o:'servo',result:'When a car comes within 15 cm, the barrier arm lifts. It lowers when the car leaves.',note:'Confirm the Echo signal is safe for 3 V pins.',
+code:`from microbit import *
+from machine import time_pulse_us
+from utime import sleep_us
+
+pin1.set_analog_period(20)
+
+while True:
+    pin8.write_digital(0)
+    sleep_us(2)
+    pin8.write_digital(1)
+    sleep_us(10)
+    pin8.write_digital(0)
+    t = time_pulse_us(pin12, 1)
+    near = 0 < t < 15 * 58
+    pin1.write_analog(77 if near else 26)
+    sleep(500)`},
+{name:'Temperature Monitoring',i:'climate',o:'oled',result:'The temperature scrolls on the micro:bit. The simulation also shows it on an OLED.',note:'This code uses the built-in temperature sensor and LED display. Add your OLED’s driver to show it on the OLED.',
+code:`from microbit import *
+
+while True:
+    display.scroll(str(temperature()) + " C")
+    sleep(2000)`}
+];
+document.querySelector('#board3d svg').innerHTML=MICRO_ICON;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const h=(s)=>{const t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstElementChild};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motion=!reduce;
+const svg=(k,labels)=>`<svg viewBox="0 0 320 205" role="img" aria-label="${k.en}, drawing">${k.svg}${labels?k.parts.map((p,i)=>`<g class="pin">${C(p[0],p[1],9,'pinbg')}${T(p[0],p[1]+4,i+1,'pinno')}</g>`).join(''):''}</svg>`;
+
+/* ---------- one animation loop for every visible drawing ---------- */
+const live=new Set(), seen=new WeakSet(), visible=new WeakSet();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target)),{rootMargin:'80px'});
+function mount(el,k,get){const a={el,k,get,s:{},t:0};live.add(a);io.observe(el);visible.add(el);draw(a,1.1);return a}
+function draw(a,t){const v=a.get?a.get(t):(Math.sin(t*.8)+1)/2;const m=a.k.anim(a.el,v,t,a.s);if(a.out)a.out(m,v)}
+let clock=0,last=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;clock+=dt;
+ for(const a of live){if(!a.el.isConnected){live.delete(a);continue}
+  if(!visible.has(a.el)||a.paused||(!motion&&!a.force))continue;a.t+=dt;draw(a,a.t+1.1)}
+ flows.forEach(f=>f.tick(dt));requestAnimationFrame(loop)}
+
+/* demo with auto-play and a student control */
+function demo(host,k,labels=true){host.innerHTML=`<div class="stage">${svg(k,labels)}</div>
+ <p class="status" aria-live="off"></p>
+ <div class="row"><button class="btn sm" data-a>Pause</button><label class="slider">${k.ctl}<input type="range" min="0" max="100" value="60" aria-label="${k.ctl}"></label><span class="sim">SIMULATION</span></div>
+ ${labels?`<ol class="legend">${k.parts.map(p=>`<li>${p[2]}</li>`).join('')}</ol>`:''}`;
+ let manual=null;const st=$('.status',host),btn=$('[data-a]',host),rng=$('input',host);
+ const a=mount($('.stage',host),k,t=>manual??(Math.sin(t*.8)+1)/2);a.force=true;
+ a.out=(m,v)=>{if(st.textContent!==m)st.textContent=m;if(manual===null)rng.value=v*100};
+ if(!motion){a.paused=true;btn.textContent='Play'}
+ draw(a,1.1);
+ rng.oninput=()=>{manual=rng.value/100;draw(a,a.t+1.1)};
+ btn.onclick=()=>{a.paused=!a.paused;if(!a.paused)manual=null;btn.textContent=a.paused?'Play':'Pause'};
+ return a}
+
+/* ---------- input → micro:bit → output simulator ---------- */
+const flows=new Set();
+function Flow(host,inKey,outKey){
+ const I=INPUTS[inKey],O=OUTPUTS[outKey],ik=byId[I.part],ok=byId[outKey];
+ const stop=inKey==='soil'?'Soil is moist enough, so the program stops the output':'The condition ends, so the program stops the output';
+ const steps=[`${I.label} watches. Waiting until ${I.rule}.`,`Detected: ${I.rule}.`,`The signal travels to the micro:bit.`,`The micro:bit checks: IF ${I.rule} THEN act.`,
+  O.driver?`The micro:bit signals a compatible driver, which powers the device.`:`The micro:bit sends a control signal to the output.`,`Result: ${O.does}.`,`${stop}.`];
+ host.innerHTML=`<div class="flow">
+  <figure><div class="stage fi">${inKey==='light'?`<svg viewBox="0 0 320 205">${C(160,90,48,'sun','data-k="sun"')}${T(160,185,'','tb').replace('<text','<text data-k="r"')}</svg>`:svg(ik)}</div><figcaption><b class="tag INPUT">INPUT</b>${I.label}</figcaption></figure>
+  <div class="wirebox"><i></i></div>
+  <figure class="mb"><div class="stage fm">${svg(byId.microbit)}</div><figcaption><b class="tag CONTROLLER">CONTROLLER</b>BBC micro:bit</figcaption></figure>
+  <div class="wirebox"><i></i>${O.driver?'<em>driver</em>':''}</div>
+  <figure><div class="stage fo">${svg(ok)}</div><figcaption><b class="tag OUTPUT">OUTPUT</b>${ok.en}</figcaption></figure>
+ </div>
+ <p class="status" aria-live="polite"></p>
+ <ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+ <div class="row"><button class="btn" data-f="start">Start</button><button class="btn ghost" data-f="pause">Pause</button><button class="btn ghost" data-f="step">Step-by-step</button><button class="btn ghost" data-f="reset">Reset</button><span class="sim">SIMULATION · no real hardware is controlled</span></div>`;
+ const fi=$('.fi',host),fm=$('.fm',host),fo=$('.fo',host),wires=$$('.wirebox',host),lis=$$('.steps li',host),st=$('.status',host);
+ let i=0,run=false,acc=0,t=0,val=I.idle,s={},on=false;
+ const trig=(()=>{for(let n=0;n<=100;n++){const v=I.idle<.5?n/100:1-n/100;if(I.test(v))return Math.max(0,Math.min(1,v+(I.idle<.5?.15:-.12)*(inKey==='pir'?2:1)))}return 1})();
+ function show(){lis.forEach((l,n)=>l.className=n===i?'now':n<i?'done':'');st.textContent=`Step ${i+1} of ${steps.length}: ${steps[i]}`;
+  wires[0].classList.toggle('on',i===2||i===3);wires[1].classList.toggle('on',i===4||i===5);on=i===5;host.dataset.step=i}
+ function paint(){const watering=inKey==='soil'&&outKey==='pump'&&i>=5;const goal=watering?I.idle:(i>=1&&i<=5)?trig:I.idle;val+=(goal-val)*(watering?(motion?.025:1):(motion?.12:1));
+  if(inKey==='light'){$('[data-k="sun"]',fi).style.opacity=.12+val*.88;$('[data-k="r"]',fi).textContent=val<.35?'DARK':'BRIGHT'}else ik.anim(fi,val,t,{});
+  byId.microbit.anim(fm,i>=3&&i<=5?1:0,0.5);ok.anim(fo,on?O.on:O.off,t,s)}
+ const api={tick(dt){if(!host.isConnected){flows.delete(api);return}if(!run)return;t+=dt;acc+=dt;paint();
+   if(acc>2){acc=0;if(i<steps.length-1){i++;show()}else{run=false;st.textContent='Finished. Press Start to run it again.'}}},
+  start(){if(i===steps.length-1){i=0}run=true;show();paint()},
+  pause(){run=false;st.textContent=`Paused at step ${i+1}.`},
+  step(){run=false;i=(i+1)%steps.length;t+=.4;val=(inKey==='soil'&&outKey==='pump'&&i===5)?.55:(inKey==='soil'&&outKey==='pump'&&i===6)?I.idle:(i>=1&&i<=5)?trig:I.idle;show();paint()},
+  reset(){run=false;i=0;t=0;acc=0;val=I.idle;s={};show();paint()}};
+ $$('[data-f]',host).forEach(b=>b.onclick=()=>api[b.dataset.f]());
+ flows.add(api);api.reset();return api}
+
+/* ---------- reel ---------- */
+const reel=$('#reel');
+KIT.forEach((k,n)=>{const c=h(`<article class="slide"><div class="stage">${svg(k)}</div><div class="glass"><b class="tag ${k.cat}">${k.cat}</b><h3>${k.en}</h3><p class="km" lang="km">${k.km}</p><p>${k.fn}</p><button class="btn sm">Open demonstration</button></div><span class="count">${n+1} / ${KIT.length}</span></article>`);
+ $('button',c).onclick=()=>openPart(k.id);reel.append(c);mount($('.stage',c),k)});
+const slideBy=d=>reel.scrollBy({left:d*$('.slide',reel).offsetWidth,behavior:motion?'smooth':'auto'});
+$('#reelPrev').onclick=()=>slideBy(-1);$('#reelNext').onclick=()=>slideBy(1);
+reel.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();slideBy(1)}if(e.key==='ArrowLeft'){e.preventDefault();slideBy(-1)}};
+
+/* ---------- explore gallery ---------- */
+const gal=$('#gallery');
+KIT.forEach(k=>{const c=h(`<button class="card" data-cat="${k.cat}" data-id="${k.id}"><div class="stage">${svg(k)}</div><b class="tag ${k.cat}">${k.cat}</b><strong>${k.en}</strong><span class="km" lang="km">${k.km}</span><span>${k.fn}</span><span class="state">Animation playing · tap to explore</span></button>`);
+ c.onclick=()=>openPart(k.id);gal.append(c);mount($('.stage',c),k)});
+$$('#filters button').forEach(b=>b.onclick=()=>{$$('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('.card',gal).forEach(c=>c.hidden=b.dataset.f!=='ALL'&&c.dataset.cat!==b.dataset.f)});
+
+/* ---------- detail window ---------- */
+const dlg=$('#detail');let cur=0;
+function openPart(id){cur=KIT.findIndex(k=>k.id===id);const k=KIT[cur];
+ $('#dTitle').innerHTML=`<b class="tag ${k.cat}">${k.cat}</b><h3>${k.en}</h3><p class="km" lang="km">${k.km}</p>`;
+ demo($('#dDemo'),k);
+ $('#dText').innerHTML=[['What is this component?',k.what],['What does it do?',k.does],['How does it work?',k.how],['How does it connect to micro:bit?',k.connect],['Real-world applications',k.apps],['Example robotics project',k.project],['Safety and connection',k.safe]].map(([a,b],i)=>`<section class="${i===6?'warn':''}"><h4>${a}</h4><p>${b}</p></section>`).join('');
+ if(!dlg.open)dlg.showModal();$('.dbody',dlg).scrollTop=0}
+$('#dClose').onclick=()=>dlg.close();
+$('#dPrev').onclick=()=>openPart(KIT[(cur+KIT.length-1)%KIT.length].id);
+$('#dNext').onclick=()=>openPart(KIT[(cur+1)%KIT.length].id);
+dlg.addEventListener('close',()=>$('#dDemo').innerHTML='');
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+
+/* ---------- modes ---------- */
+function setMode(m){$$('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===m));$$('.mode').forEach(p=>p.hidden=p.id!=='mode-'+m);
+ if(m!=='watch')stopTour();else if(!$('#watchStage').childElementCount)watch(0);
+ if(m==='build'&&!$('#buildSim').childElementCount)build();window.ScrollTrigger&&ScrollTrigger.refresh()}
+$$('[role=tab]').forEach(t=>t.onclick=()=>setMode(t.dataset.m));
+
+/* watch */
+let wi=0,tour=null;
+const wl=$('#watchList');
+KIT.forEach((k,i)=>{const b=h(`<button>${k.en}</button>`);b.onclick=()=>{stopTour();watch(i)};wl.append(b)});
+function watch(i){wi=(i+KIT.length)%KIT.length;const k=KIT[wi];$('#watchName').innerHTML=`<b class="tag ${k.cat}">${k.cat}</b><h3>${k.en}</h3><p class="km" lang="km">${k.km}</p><p>${k.how}</p>`;
+ demo($('#watchStage'),k);$$('button',wl).forEach((b,n)=>b.setAttribute('aria-current',n===wi))}
+function stopTour(){clearInterval(tour);tour=null;$('#tour').textContent='Play all in order'}
+$('#tour').onclick=()=>{if(tour)return stopTour();tour=setInterval(()=>watch(wi+1),7000);$('#tour').textContent='Stop tour'};
+$('#wPrev').onclick=()=>{stopTour();watch(wi-1)};$('#wNext').onclick=()=>{stopTour();watch(wi+1)};
+
+/* build */
+const selI=$('#selIn'),selO=$('#selOut');
+Object.entries(INPUTS).forEach(([k,v])=>selI.add(new Option(v.label,k)));
+Object.keys(OUTPUTS).forEach(k=>selO.add(new Option(byId[k].en,k)));
+selO.value='pump';
+function build(){const I=INPUTS[selI.value],O=OUTPUTS[selO.value];
+ $('#recipe').innerHTML=`<b>Your project:</b> IF ${I.rule}, THEN ${O.does}.<br><small>Suggested pins — input: ${I.pin}; output: ${O.pin}${O.driver?' (through a driver with its own suitable power)':''}.</small>`;
+ Flow($('#buildSim'),selI.value,selO.value);checkChallenges()}
+selI.onchange=selO.onchange=build;
+
+/* practical challenges */
+const CH=[['Keep a plant alive','soil','pump'],['Warn when someone enters','pir','buzzer'],['Cool a hot room','climate','fan'],['Light up a dark path','light','led'],['Open a gate with a card','rfid','servo']];
+const done=new Set();
+function checkChallenges(){CH.forEach((c,i)=>{if(selI.value===c[1]&&selO.value===c[2])done.add(i)});
+ $('#challenges').innerHTML=CH.map((c,i)=>`<li class="${done.has(i)?'done':''}">${c[0]}${done.has(i)?' — solved':''}</li>`).join('')}
+checkChallenges();$('#toBuild').onclick=()=>{setMode('build');$('#lab').scrollIntoView()};
+
+/* ---------- micro:bit anatomy ---------- */
+const MB={
+ 'LED matrix':'25 red LEDs in a 5×5 grid. They show pictures and scrolling text, and can also sense light.',
+ 'Button A':'An input you can program. pressed = button_a.is_pressed().',
+ 'Button B':'The second programmable button. Pressing A and B together can be a third action.',
+ 'Processor':'On the back. It runs your program.',
+ 'Accelerometer':'On the back. It senses tilt, shake and movement.',
+ 'Compass':'On the back. It senses magnetic direction. Calibrate it before use.',
+ 'GPIO pins':'The gold edge connector. Large rings 0, 1 and 2 connect easily with clips; 3V and GND give power.',
+ 'USB connector':'On the top edge. It powers the board and loads programs.',
+ 'Power connection':'The battery socket on the back, for a battery pack of about 3 V.'};
+const mbs=$('#mbSvg');
+function mbSel(n){$$('[data-p]',mbs).forEach(e=>e.classList.toggle('sel',e.dataset.p===n));$$('#mbBtns button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));$('#mbInfo').innerHTML=`<h3>${n}</h3><p>${MB[n]}</p>`}
+Object.keys(MB).forEach(n=>{const b=h(`<button class="chipbtn">${n}</button>`);b.onclick=()=>mbSel(n);$('#mbBtns').append(b)});
+$$('[data-p]',mbs).forEach(e=>e.onclick=()=>mbSel(e.dataset.p));mbSel('LED matrix');
+
+/* ---------- projects ---------- */
+function project(n){const p=PROJECTS[n],I=INPUTS[p.i],O=OUTPUTS[p.o];
+ $$('#projTabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ let ip=I.pin, op=O.pin, built=(p.i==='climate'); if(built)ip='none (code uses built-in sensor)'; if(p.o==='oled')op='P19 SCL, P20 SDA';
+ const box=(x,l,s)=>R(x,20,150,70,'node',10)+T(x+75,50,l,'tb')+T(x+75,72,s,'t');
+ $('#projBody').innerHTML=`<h3>${p.name}</h3>
+ <p><b>Components:</b> BBC micro:bit, controller board, ${I.label}, ${byId[p.o].en}${O.driver?', driver and suitable power':''}, USB cable.</p>
+ <div id="projSim"></div>
+ <h4>Wiring diagram</h4>
+ <div class="scroll"><svg class="wiring" viewBox="0 0 640 120">${box(5,'INPUT',byId[I.part].id==='microbit'?'built-in light':I.label.split(' ')[0]+' sensor')}${box(245,'micro:bit','on controller board')}${box(485,O.driver?'DRIVER → LOAD':'OUTPUT',byId[p.o].en)}${P('M155 55 H245','wire1')}${P('M395 55 H485','wire3')}${T(200,45,p.i==='light'?'built in':'signal')}${T(440,45,'signal')}${P('M80 90 V108 H560 V90','wire2')}${T(320,104,'shared GND')}</svg></div>
+ <ul class="wires"><li><b>Input pins:</b> ${ip}</li><li><b>Output pins:</b> ${op}</li><li><b>Power:</b> match each module’s printed voltage; join all GND connections.</li></ul>
+ <h4>Programming example (MicroPython)</h4>
+ <pre><code></code></pre><button class="btn sm" id="copy">Copy code</button>
+ <p class="note">${p.note}</p>
+ <h4>Expected result</h4><p>${p.result}</p>`;
+ $('#projBody code').textContent=p.code;
+ $('#copy').onclick=e=>{const b=e.currentTarget,sel=()=>{getSelection().selectAllChildren($('#projBody code'));b.textContent='Code selected: press copy'};
+  navigator.clipboard?navigator.clipboard.writeText(p.code).then(()=>b.textContent='Copied',sel):sel()};
+ Flow($('#projSim'),p.i,p.o)}
+PROJECTS.forEach((p,i)=>{const b=h(`<button class="chipbtn">${p.name}</button>`);b.onclick=()=>project(i);$('#projTabs').append(b)});
+project(1);
+
+/* ---------- quizzes and matching ---------- */
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(host,kind){let order=shuffle(KIT),n=0,score=0;const total=6;
+ function ask(){if(n===total){host.innerHTML=`<p class="big">${score} / ${total}</p><button class="btn">Play again</button>`;$('button',host).onclick=()=>quiz(host,kind);return}
+  const k=order[n],opts=shuffle([k,...shuffle(KIT.filter(x=>x!==k)).slice(0,3)]);
+  host.innerHTML=`<p class="q">Question ${n+1} of ${total}: ${kind==='id'?'Which component is this?':'Which component '+k.fn[0].toLowerCase()+k.fn.slice(1,-1)+'?'}</p>${kind==='id'?`<div class="stage">${svg(k)}</div>`:''}<div class="opts">${opts.map(o=>`<button data-id="${o.id}">${o.en}</button>`).join('')}</div><p class="status" aria-live="polite"></p>`;
+  if(kind==='id')mount($('.stage',host),k);
+  $$('.opts button',host).forEach(b=>b.onclick=()=>{const ok=b.dataset.id===k.id;if(ok)score++;$$('.opts button',host).forEach(x=>{x.disabled=true;if(x.dataset.id===k.id)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+   $('.status',host).textContent=ok?'Correct!':`Not this one. It is the ${k.en}.`;const nx=h(`<button class="btn sm">${n===total-1?'See score':'Next'}</button>`);nx.onclick=()=>{n++;ask()};host.append(nx)})}
+ ask()}
+function match(host){const set=shuffle(KIT).slice(0,5);let pick=null,left=5;
+ host.innerHTML=`<p class="q">Tap a name, then tap its job.</p><div class="match"><div>${shuffle(set).map(k=>`<button data-n="${k.id}">${k.en}</button>`).join('')}</div><div>${shuffle(set).map(k=>`<button data-f="${k.id}">${k.fn}</button>`).join('')}</div></div><p class="status" aria-live="polite"></p><button class="btn sm" data-r>New set</button>`;
+ const st=$('.status',host);
+ $$('[data-n]',host).forEach(b=>b.onclick=()=>{$$('[data-n]',host).forEach(x=>x.classList.remove('pick'));b.classList.add('pick');pick=b});
+ $$('[data-f]',host).forEach(b=>b.onclick=()=>{if(!pick){st.textContent='Tap a name first.';return}
+  if(pick.dataset.n===b.dataset.f){[pick,b].forEach(x=>{x.disabled=true;x.className='right'});pick=null;st.textContent=--left?'Matched!':'All matched. Well done!'}else st.textContent='Those do not match. Try another job.'});
+ $('[data-r]',host).onclick=()=>match(host)}
+quiz($('#quizId'),'id');quiz($('#quizFn'),'fn');match($('#matchGame'));
+
+/* ---------- motion switch ---------- */
+const mt=$('#motion');
+function setMotion(m){motion=m;mt.textContent=m?'Pause motion':'Play motion';document.body.classList.toggle('still',!m)}
+mt.onclick=()=>setMotion(!motion);setMotion(motion);
+requestAnimationFrame(loop);
+
+/* ---------- hero: particles, 3D board, GSAP ---------- */
+(()=>{const c=$('#dust'),x=c.getContext('2d');const ps=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,s:Math.random()*.03+.008}));
+ let p=0;(function f(ts=0){const dt=Math.min(.05,(ts-p)/1000||0);p=ts;if(c.width!==c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight}
+  x.clearRect(0,0,c.width,c.height);x.fillStyle='#b5ff00';for(const d of ps){if(motion)d.y=(d.y-d.s*dt+1)%1;x.globalAlpha=.25+d.r*.2;x.beginPath();x.arc(d.x*c.width,d.y*c.height,d.r,0,7);x.fill()}requestAnimationFrame(f)})()})();
+
+(()=>{const host=$('#board3d');if(!window.THREE)return;let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){return}
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100);cam.position.set(0,0,12.5);
+ const g=new THREE.Group();sc.add(g);
+ const box=(w,hh,d,col,x,y,z,em)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),new THREE.MeshStandardMaterial({color:col,roughness:.45,metalness:.35,emissive:em||0}));m.position.set(x,y,z);g.add(m);return m};
+ const s=new THREE.Shape(),W=2.7,H=2.2,rr=.35;s.moveTo(-W+rr,-H);s.lineTo(W-rr,-H);s.quadraticCurveTo(W,-H,W,-H+rr);s.lineTo(W,H-rr);s.quadraticCurveTo(W,H,W-rr,H);s.lineTo(-W+rr,H);s.quadraticCurveTo(-W,H,-W,H-rr);s.lineTo(-W,-H+rr);s.quadraticCurveTo(-W,-H,-W+rr,-H);
+ g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.22,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0x10261a,roughness:.6,metalness:.2})));
+ const leds=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)leds.push(box(.14,.24,.08,0x331111,(x-2)*.46,(2-y)*.42+.1,.27));
+ [-1.95,1.95].forEach(x=>{box(.7,.7,.14,0xc9d1cc,x,.1,.3);box(.34,.34,.18,0x050505,x,.1,.38)});
+ for(let i=0;i<19;i++)box(.17,[0,4,9,14,18].includes(i)?.75:.45,.05,0xe0b23c,-2.43+i*.27,-1.82,.25);
+ box(.95,.5,.3,0xc9d1cc,0,2.2,.02);box(1.1,.2,.05,0xb5ff00,0,1.7,.25,0x446600);
+ sc.add(new THREE.AmbientLight(0xffffff,.65));const d=new THREE.DirectionalLight(0xffffff,.9);d.position.set(3,4,6);sc.add(d);const l=new THREE.PointLight(0xb5ff00,1.6,20);l.position.set(-5,-2,4);sc.add(l);
+ host.innerHTML='';host.append(r.domElement);r.setPixelRatio(Math.min(2,devicePixelRatio));
+ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ let t=0,p=0,vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(host);
+ (function f(ts=0){requestAnimationFrame(f);const dt=Math.min(.05,(ts-p)/1000||0);p=ts;if(!vis)return;if(motion)t+=dt;
+  const w=host.clientWidth,hh=host.clientHeight;if(r.domElement.width!==Math.round(w*r.getPixelRatio())){r.setSize(w,hh);cam.aspect=w/hh;cam.position.z=Math.max(11,11.5/cam.aspect);cam.updateProjectionMatrix()}
+  g.rotation.y=Math.sin(t*.6)*.4+mx*.5;g.rotation.x=-.18+my*.3;g.position.y=Math.sin(t*1.1)*.15;
+  const set=Math.floor(t/2)%2?SMILE:HEART;leds.forEach((m,i)=>{const on=set.includes(i);m.material.emissive.setHex(on?0xff2a1a:0);m.material.color.setHex(on?0xff4433:0x2a1212)});
+  r.render(sc,cam)})()})();
+
+if(window.gsap&&!reduce){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
+ gsap.from('.hero h1 span',{yPercent:60,opacity:0,duration:.9,stagger:.12,ease:'power4.out'});
+ gsap.from('.float',{scale:0,opacity:0,duration:.6,stagger:.08,delay:.5});
+ if(window.ScrollTrigger){$$('.head').forEach(e=>gsap.from(e.children,{y:50,duration:.8,stagger:.1,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 90%'}}));
+  gsap.from('#reelWrap',{scale:.92,ease:'none',scrollTrigger:{trigger:'#reelWrap',start:'top 95%',end:'top 40%',scrub:true}});
+  gsap.to('.float',{yPercent:-160,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}})}}
+$$('.float').forEach(b=>b.onclick=()=>openPart(b.dataset.id));
+
+</script>
